@@ -48,7 +48,16 @@ for (const [extension, budget] of Object.entries(budgets)) {
 
 const totalSize = files.reduce((sum, file) => sum + file.size, 0)
 const projectFiles = files.filter(projectSlug)
-const sharedSize = files.filter((file) => !projectSlug(file)).reduce((sum, file) => sum + file.size, 0)
+// Only the two on-demand manufacturer downloads have a separate budget.
+const downloads = new Map([
+  ['catalogos/palfinger/herramientas.pdf', 40_000_000],
+  ['catalogos/palfinger/montaje.pdf', 24_000_000],
+])
+for (const [name, limit] of downloads) {
+  const file = files.find(f => normalizedRelativePath(f) === name)
+  if (!file || !file.size || file.size > limit) errors.push('Invalid catalog download: ' + name)
+}
+const sharedSize = files.filter((file) => !projectSlug(file) && !downloads.has(normalizedRelativePath(file))).reduce((sum, file) => sum + file.size, 0)
 const totalLimit = 10_000_000
 const projectArchiveLimit = 20_000_000
 const projectLimit = 1_400_000

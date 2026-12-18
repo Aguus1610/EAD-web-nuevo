@@ -1,0 +1,81 @@
+---
+import { catalogs } from '../../data/palfinger'
+import { brands } from '../../data/brands'
+import { withBase } from '../../lib/url'
+import Container from '../ui/Container.astro'
+
+const manufacturer = brands.find(b => b.id === 'palfinger')!
+const asset = (file: string) => withBase('/catalogos/palfinger/' + file)
+const quote = (name: string) => withBase('/contacto/?' + new URLSearchParams({
+  tipo: 'Repuesto o componente', marca: manufacturer.name, equipo: name,
+}) + '#quote-form')
+---
+<section id="catalogos-palfinger" aria-labelledby="catalog-title" class="catalogs">
+  <Container>
+    <p class="technical-label">PALFINGER · Catálogos 2026</p>
+    <h2 id="catalog-title">Equipamiento para grúas</h2>
+    <p class="intro">Al pedir un servicio, contanos qué trabajo hacés y qué modelo de grúa tenés. En EAD revisamos la compatibilidad y la disponibilidad antes de cotizar.</p>
+    {catalogs.map(c => (
+      <section id={'palfinger-' + c.id} aria-label={c.title} class="family">
+        <h3>{c.title}</h3>
+        <div class="showcase">
+          {c.products.map(p => (
+            <article>
+              <a class:list={['photo', {diagram: ['deposito', 'enfriador'].includes(p.id)}]}
+                href={asset(c.id+'.pdf')+'#page='+p.page} target="_blank" rel="noopener" aria-label={'Ver '+p.name+' en el catálogo PDF en inglés'}>
+                <img loading="lazy" decoding="async" src={asset(p.id+'.webp')} width="800" height="480" alt={p.alt} />
+              </a>
+              <div class="copy">
+                <h4>{p.name}</h4>
+                <p>{p.use}</p>
+                <div class="actions">
+                  <a href={quote(p.name)} aria-label={'Consultar por '+p.name}>Consultar <span aria-hidden="true">→</span></a>
+                  <a href={asset(c.id+'.pdf')+'#page='+p.page} target="_blank" rel="noopener" aria-label={p.name+' en el PDF en inglés, página '+p.page}>PDF · pág. {p.page} ↗</a>
+                </div>
+              </div>
+            </article>
+          ))}
+          <aside aria-label={'Catálogo de '+c.title}>
+            <img loading="lazy" src={asset(c.id+'.webp')} width="425" height="600" alt={'Portada de '+c.title+' de PALFINGER'} />
+            <div class="links">
+              <p>PDF en inglés · {c.size}</p>
+              <a class="open" href={asset(c.id+'.pdf')} target="_blank" rel="noopener" aria-label={'Abrir catálogo de '+c.title}>Ver catálogo ↗</a>
+              <a download href={asset(c.id+'.pdf')} aria-label={'Descargar catálogo de '+c.title}>Descargar PDF ↓</a>
+              <a href={manufacturer.website} target="_blank" rel="noopener noreferrer">www.palfinger.com ↗</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+    ))}
+    <p class="credit">Imágenes de los catálogos PALFINGER. Las configuraciones pueden variar según el equipo y el mercado.</p>
+  </Container>
+</section>
+<style>
+  .catalogs{background:var(--theme-page);color:var(--theme-text-strong);padding:clamp(3rem,6vw,6rem) 0}
+  .catalogs,.family{scroll-margin-top:7rem}
+  h2,h3,h4{font-weight:700;line-height:1.1}
+  h2{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.035em;margin:.8rem 0}
+  .intro{max-width:76ch;line-height:1.6;color:var(--theme-text-body)}
+  h3{margin:2.4rem 0 1rem;font-size:clamp(1.35rem,2vw,1.75rem)}
+  .showcase{display:grid;gap:1rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+  article,.copy,aside,.links{display:flex;flex-direction:column}
+  article{background:var(--theme-surface);border:1px solid var(--theme-border)}
+  .photo{display:block;aspect-ratio:5/3;overflow:hidden;background:white}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .diagram img{object-fit:contain;padding:.6rem}
+  .copy{padding:1.1rem;flex:1}
+  h4{font-size:1.2rem}
+  .copy p,.credit{font-size:.9rem;color:var(--theme-text-muted);line-height:1.5;margin:.65rem 0 1.2rem}
+  .actions{margin-top:auto;padding-top:.85rem;border-top:1px solid var(--theme-border);display:flex;flex-wrap:wrap;gap:.7rem;justify-content:space-between}
+  .catalogs a{font-weight:700;font-size:.85rem;color:inherit;text-underline-offset:.25rem}
+  .actions a:first-child{text-decoration:underline 3px #ffda24}
+  .catalogs a:hover{text-decoration:underline}
+  aside{background:#07123f;color:white;align-items:center;justify-content:center;padding:1.1rem;gap:.9rem;border-top:4px solid #ffda24}
+  aside img{width:7.5rem;height:auto}
+  .links{gap:.75rem;text-align:center;align-items:center}
+  .links p{font-size:.8rem;color:#e9edf6}
+  .links .open{background:#ffda24;color:#07123f;padding:.7rem 1.1rem}
+  .credit{margin:1.3rem 0 0;font-size:.8rem}
+  @media(max-width:70rem){.showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:39rem){.showcase{grid-template-columns:100%}aside{flex-direction:row;flex-wrap:wrap}aside img{width:32%}.actions a{padding:.45rem 0}}
+</style>

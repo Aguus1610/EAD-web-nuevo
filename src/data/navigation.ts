@@ -30,6 +30,7 @@ export const footerGroups: NavGroup[] = [
   {
     label: 'Empresa',
     links: [
+      { label: 'Catálogos PALFINGER', href: '/productos/#catalogos-palfinger' },
       { label: 'Sobre nosotros', href: '/empresa' },
       { label: 'Trabajos realizados', href: '/trabajos' },
       { label: 'Contacto', href: '/contacto' },
