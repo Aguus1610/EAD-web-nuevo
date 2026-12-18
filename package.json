@@ -7,8 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "predev": "node scripts/catalogos.mjs",
-    "prebuild": "node scripts/catalogos.mjs",
+    "catalogos": "node scripts/catalogos.mjs",
+    "predev": "node scripts/retirar-catalogos.mjs",
+    "prebuild": "node scripts/retirar-catalogos.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

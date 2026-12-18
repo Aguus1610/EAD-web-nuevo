@@ -2,6 +2,7 @@
 import { catalogs } from '../../data/palfinger'
 import { brands } from '../../data/brands'
 import { withBase } from '../../lib/url'
+import CatalogRequest from './CatalogRequest.astro'
 import Container from '../ui/Container.astro'
 
 const manufacturer = brands.find(b => b.id === 'palfinger')!
@@ -22,7 +23,7 @@ const quote = (name: string) => withBase('/contacto/?' + new URLSearchParams({
           {c.products.map(p => (
             <article>
               <a class:list={['photo', {diagram: ['deposito', 'enfriador'].includes(p.id)}]}
-                href={asset(c.id+'.pdf')+'#page='+p.page} target="_blank" rel="noopener" aria-label={'Ver '+p.name+' en el catálogo PDF en inglés'}>
+                href="#solicitar-catalogo" data-catalog={c.title} aria-label={'Pedir catálogo de '+p.name}>
                 <img loading="lazy" decoding="async" src={asset(p.id+'.webp')} width="800" height="480" alt={p.alt} />
               </a>
               <div class="copy">
@@ -30,7 +31,7 @@ const quote = (name: string) => withBase('/contacto/?' + new URLSearchParams({
                 <p>{p.use}</p>
                 <div class="actions">
                   <a href={quote(p.name)} aria-label={'Consultar por '+p.name}>Consultar <span aria-hidden="true">→</span></a>
-                  <a href={asset(c.id+'.pdf')+'#page='+p.page} target="_blank" rel="noopener" aria-label={p.name+' en el PDF en inglés, página '+p.page}>PDF · pág. {p.page} ↗</a>
+                  <a href="#solicitar-catalogo" data-catalog={c.title} aria-label={'Pedir catálogo para '+p.name}>Pedir catálogo ↓</a>
                 </div>
               </div>
             </article>
@@ -39,14 +40,14 @@ const quote = (name: string) => withBase('/contacto/?' + new URLSearchParams({
             <img loading="lazy" src={asset(c.id+'.webp')} width="425" height="600" alt={'Portada de '+c.title+' de PALFINGER'} />
             <div class="links">
               <p>PDF en inglés · {c.size}</p>
-              <a class="open" href={asset(c.id+'.pdf')} target="_blank" rel="noopener" aria-label={'Abrir catálogo de '+c.title}>Ver catálogo ↗</a>
-              <a download href={asset(c.id+'.pdf')} aria-label={'Descargar catálogo de '+c.title}>Descargar PDF ↓</a>
+              <a class="open" href="#solicitar-catalogo" data-catalog={c.title} aria-label={'Solicitar catálogo de '+c.title}>Solicitar catálogo ↓</a>
               <a href={manufacturer.website} target="_blank" rel="noopener noreferrer">www.palfinger.com ↗</a>
             </div>
           </aside>
         </div>
       </section>
     ))}
+    <CatalogRequest />
     <p class="credit">Imágenes de los catálogos PALFINGER. Las configuraciones pueden variar según el equipo y el mercado.</p>
   </Container>
 </section>

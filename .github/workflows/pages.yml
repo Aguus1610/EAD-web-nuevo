@@ -28,10 +28,10 @@ jobs:
       - run: npm run quality
       - name: Comprobar catálogos antes de publicar
         run: |
-          test -s dist/catalogos/palfinger/herramientas.pdf
-          test -s dist/catalogos/palfinger/montaje.pdf
+          test ! -e dist/catalogos/palfinger/herramientas.pdf
+          test ! -e dist/catalogos/palfinger/montaje.pdf
           for page in productos servicios; do
-            grep -q 'id="catalogos-palfinger"' "dist/$page/index.html"
+            grep -q 'id="catalog-request"' "dist/$page/index.html"
           done
       - uses: actions/upload-artifact@v4
         with:
