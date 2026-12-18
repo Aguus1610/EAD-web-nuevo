@@ -1,4 +1,5 @@
 ---
+import PalfingerCatalogs from '../components/sections/PalfingerCatalogs.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Container from '../components/ui/Container.astro'
 import SectionHeading from '../components/ui/SectionHeading.astro'
@@ -27,6 +28,8 @@ import { siteConfig } from '../data/site'
     image={routeMedia.products}
     imageLabel="Componentes del taller"
   />
+
+  <PalfingerCatalogs />
 
   <section class="brand-surface bg-white py-16 sm:py-24">
     <Container>

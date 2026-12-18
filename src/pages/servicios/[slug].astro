@@ -87,6 +87,16 @@ const relatedSlugs = services.filter((entry) => entry.slug !== service.slug).map
         />
       </section>
 
+      <aside class="industrial-card my-10 p-6">
+        <p class="technical-label">PALFINGER</p>
+        <h2 class="mt-3 text-2xl font-bold text-navy-950">Equipamiento para tu próxima intervención</h2>
+        <p class="my-4 text-gray-700">Si necesitás equipar tu grúa, consultanos por el montaje y la compatibilidad con tu vehículo.</p>
+        <div class="flex flex-wrap gap-5">
+          <ButtonLink variant="ghost" href="/productos/#palfinger-herramientas">Herramientas para grúas</ButtonLink>
+          <ButtonLink variant="ghost" href="/productos/#palfinger-montaje">Accesorios de montaje</ButtonLink>
+        </div>
+      </aside>
+
       <RelatedServices slugs={relatedSlugs} />
     </Container>
   </section>

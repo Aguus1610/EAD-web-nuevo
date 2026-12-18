@@ -2,7 +2,7 @@ name: Quality and GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/catalogos-palfinger-2026]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -26,19 +26,27 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run quality
+      - name: Comprobar catálogos antes de publicar
+        run: |
+          test ! -e dist/catalogos/palfinger/herramientas.pdf
+          test ! -e dist/catalogos/palfinger/montaje.pdf
+          for page in productos servicios; do
+            grep -q 'id="catalog-request"' "dist/$page/index.html"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: production-site
           path: dist
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/catalogos-palfinger-2026')
         uses: actions/configure-pages@v5
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/catalogos-palfinger-2026')
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    concurrency: github-pages
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/catalogos-palfinger-2026')
     needs: quality
     runs-on: ubuntu-latest
     permissions:

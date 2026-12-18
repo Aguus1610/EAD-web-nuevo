@@ -1,0 +1,104 @@
+---
+import { catalogs } from '../../data/palfinger'
+import { siteConfig, primaryContact } from '../../data/site'
+---
+<section id="solicitar-catalogo" aria-labelledby="request-title">
+  <div>
+    <p class="technical-label">PALFINGER · PDF en inglés</p>
+    <h3 id="request-title">Pedí tu catálogo</h3>
+    <p>Dejanos tu teléfono y tu correo. El equipo de EAD te va a contactar para enviarte el material que elijas.</p>
+  </div>
+  <form action={siteConfig.contactFormEndpoint} method="post" id="catalog-request">
+    <input type="hidden" name="subject" value="EAD | Solicitud de catálogo PALFINGER" />
+    <input type="text" name="_gotcha" tabindex="-1" hidden autocomplete="off" aria-hidden="true" />
+    <label class="wide">Catálogo solicitado
+      <select name="catalogo" required class="form-control">
+        <option value="">Elegí una opción</option>
+        {catalogs.map(c => <option value={c.title}>{c.title}</option>)}
+        <option value="Ambos catálogos">Ambos catálogos</option>
+      </select>
+    </label>
+    <label>Teléfono con código de área
+      <input class="form-control" type="tel" name="telefono" required autocomplete="tel" maxlength="26" pattern="[+]?(?:[ \(\).\-]*[0-9]){7,15}[ \(\).\-]*" title="Ingresá entre 7 y 15 dígitos, incluyendo el código de área." placeholder="Ej. 2302 123456" />
+    </label>
+    <label>Correo electrónico
+      <input class="form-control" type="email" name="email" required autocomplete="email" maxlength="160" pattern=".+@.+[.].+" placeholder="nombre@ejemplo.com" />
+    </label>
+    <label class="wide consent">
+      <input type="checkbox" name="consentimiento" value="Aceptado" required />
+      <span>Acepto que EAD use mis datos para responder a este pedido. Formspree procesa y puede almacenar la solicitud.</span>
+    </label>
+    <button type="submit" class="wide">Enviar solicitud</button>
+    <p class="wide" role="status" aria-live="polite" tabindex="-1"></p>
+    <p class="wide fallback" hidden>También podés escribirnos por <a href={'https://wa.me/' + primaryContact.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> o a <a href={'mailto:' + siteConfig.email}>{siteConfig.email}</a>.</p>
+  </form>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#catalog-request')
+  if (form) {
+    const select = form.querySelector('select')!
+    const button = form.querySelector('button')!
+    const status = form.querySelector<HTMLElement>('[role=status]')!
+    const fallback = form.querySelector<HTMLElement>('.fallback')!
+    const clear = () => { status.textContent = ''; fallback.hidden = true }
+    document.querySelectorAll<HTMLAnchorElement>('a[data-catalog]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (button.disabled || event.ctrlKey || event.metaKey || event.shiftKey) return
+        clear()
+        select.value = link.dataset.catalog ?? ''
+        select.focus({ preventScroll: true })
+      })
+    })
+    form.addEventListener('input', clear)
+    form.addEventListener('submit', async event => {
+      event.preventDefault()
+      if (button.disabled || !form.reportValidity()) return
+      const data = new FormData(form)
+      const catalog = select.value
+      data.set('subject', 'EAD | Catálogo PALFINGER | ' + catalog)
+      data.set('message', [
+        'Solicitud de material PALFINGER', 'Catálogo: ' + catalog,
+        'Teléfono: ' + data.get('telefono'), 'Correo: ' + data.get('email'),
+        'Origen: ' + window.location.pathname,
+      ].join('\n'))
+      const controls = form.querySelectorAll('input, select, button')
+      controls.forEach(control => control.setAttribute('disabled', ''))
+      fallback.hidden = true
+      status.textContent = 'Enviando solicitud…'
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 15000)
+      try {
+        const res = await fetch(form.action, { method:'POST', body:data, headers:{ Accept:'application/json' }, signal:controller.signal })
+        if (!res.ok || res.redirected) throw new Error('Envío no confirmado')
+        status.textContent = '¡Solicitud recibida! EAD te va a contactar para enviarte el material.'
+        form.reset()
+      } catch {
+        status.textContent = 'No pudimos confirmar el envío. Revisá los datos y volvé a intentar.'
+        fallback.hidden = false
+      } finally {
+        clearTimeout(timer)
+        controls.forEach(control => control.removeAttribute('disabled'))
+        status.focus({ preventScroll: true })
+      }
+    })
+  }
+</script>
+<style>
+  section {scroll-margin-top:7rem;display:grid;grid-template-columns:2fr 3fr;align-items:start;gap:2rem;margin-top:2rem;background:var(--theme-surface);border-top:4px solid #ffda24;padding:clamp(1rem,3vw,2.5rem)}
+  h3 {font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.1;font-weight:700;margin:1rem 0}
+  p {line-height:1.55;color:var(--theme-text-body)}
+  form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;min-width:0}
+  label {font-size:.9rem;font-weight:bold;min-width:0}
+  .form-control {display:block;width:100%;margin-top:.4rem;font-weight:400;font-size:1rem}
+  .wide {grid-column:1/-1}
+  .consent {display:flex;gap:.7rem;font-weight:400;cursor:pointer}
+  .consent input {margin-top:.15rem;width:1.15rem;height:1.15rem;flex-shrink:0}
+  button {padding:.95rem;background:#ffda24;color:#07123f;font-weight:bold;cursor:pointer}
+  button:hover {background:#f5ca00}
+  button:disabled {cursor:wait;opacity:.7}
+  [role=status] {font-weight:bold}
+  [role=status]:empty {display:none}
+  .fallback a {text-decoration:underline;overflow-wrap:anywhere}
+  @media(max-width:60rem){section{grid-template-columns:minmax(0,1fr);gap:1rem}}
+  @media(max-width:40rem){form{grid-template-columns:minmax(0,1fr)}}
+</style>
